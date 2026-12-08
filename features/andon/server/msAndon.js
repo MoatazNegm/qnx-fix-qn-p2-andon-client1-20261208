@@ -58,10 +58,12 @@ function noTechOnShift(site, line, ms) {
   if (!plantHasTechnicians(site)) return false;
   return techsOnShift(site, line, ms).length === 0;
 }
-// any technician of the plant may acknowledge an andon that had no technician on shift at its raise (validator proposal 2)
-function plantTechMayAct(user, andon) {
-  if (!andon || !Number(andon.no_tech_on_shift) || !user || user.role !== 'Maintenance Technician') return false;
-  return techCovers({ role: user.role, site: user.site, plants: user.plants, lines: ['All'], products: user.products }, andon.site, null);
+// QN-P2-ANDON (user ruling MS 5, 2026-10-26): "No technician on shift: nobody else may fix it (no plant-wide fallback)".
+// An andon raised with no technician on shift is NOT opened to the other technicians of the plant; a technician may act
+// only when he is on shift for the andon's line (techsOnShift). Kept as an export with the same signature for its callers
+// (the PATCH route and the alert list), it never grants rights.
+function plantTechMayAct(user, andon) { // eslint-disable-line no-unused-vars
+  return false;
 }
 
 // ---------------------------------------------------------------- andon hooks (MS-02, MS-03)
