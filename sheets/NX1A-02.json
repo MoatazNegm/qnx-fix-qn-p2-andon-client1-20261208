@@ -1,0 +1,23 @@
+{
+ "id": "NX1A-02",
+ "name": "NX1A-02: Off-shift all-lines technician gets no rights on an escalated no-tech andon (edge)",
+ "desc": "Area: Fix QN-P2-ANDON (client 1, fix repo qnx-fix-qn-p2-andon-client1-20261208): `features/andon/server/msAndon.js` `plantTechMayAct`, used by `GET /api/andons/alerts` and the `PATCH /api/andons/:id/status` route Roles: tech.all Kind: edge, BUG Rules checked: User ruling MS 5 (2026-10-26): no technician on shift = nobody else may fix it (no plant-wide fallback); a technician acts on an andon only when he is on shift for its line (techsOnShift). Setup: Slice: `node --test tests/nx1-sheets-andon.test.js` (Node 20+). Full app: QN Lean with technicians tech.l1 (Plant A, Line 1), tech.l3 (Plant A, Line 3, shift assignment for the current shift), tech.all (Plant A, all lines, assigned only to another shift), tech.b (Plant B); andon raised on Plant A Line 3 while no Line 3 technician was on shift (no_tech_on_shift = 1).",
+ "check": "tests/nx1-sheets-andon.test.js",
+ "steps": [
+  {
+   "n": 1,
+   "description": "Escalate A-3 (status Escalated, level 1) with the no-technician flag stored as text \"1\".",
+   "success_symptom": "Andon is open with the flag set."
+  },
+  {
+   "n": 2,
+   "description": "As tech.all (all lines of Plant A, assigned only to another shift), call GET /api/andons/alerts and try PATCH /api/andons/A-3/status to Acknowledged.",
+   "success_symptom": "Alert kind \"info\", read_only true, no tone, no delivery row; the PATCH is refused (plantTechMayAct false)."
+  },
+  {
+   "n": 3,
+   "description": "Run the slice check NX1A-02.",
+   "success_symptom": "PASS on the fix; FAIL on the unfixed temp repo (alert kind \"raise\")."
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+{
+ "id": "NX1A-04",
+ "name": "NX1A-04: Own-line andons and the no-technician flag are unchanged (neighbour regression)",
+ "desc": "Area: Fix QN-P2-ANDON (client 1, fix repo qnx-fix-qn-p2-andon-client1-20261208): `features/andon/server/msAndon.js` `plantTechMayAct`, used by `GET /api/andons/alerts` and the `PATCH /api/andons/:id/status` route Roles: tech.l1 Kind: neighbour regression Rules checked: User ruling MS 5 (2026-10-26): no technician on shift = nobody else may fix it (no plant-wide fallback); a technician acts on an andon only when he is on shift for its line (techsOnShift). Setup: Slice: `node --test tests/nx1-sheets-andon.test.js` (Node 20+). Full app: QN Lean with technicians tech.l1 (Plant A, Line 1), tech.l3 (Plant A, Line 3, shift assignment for the current shift), tech.all (Plant A, all lines, assigned only to another shift), tech.b (Plant B); andon raised on Plant A Line 3 while no Line 3 technician was on shift (no_tech_on_shift = 1).",
+ "check": "tests/nx1-sheets-andon.test.js",
+ "steps": [
+  {
+   "n": 1,
+   "description": "Raise A-1 on Line 1 (a technician on shift, flag 0) and keep A-9 on Line 3 Acknowledged by tech.l3 a minute ago; as tech.l1 call GET /api/andons/alerts.",
+   "success_symptom": "A-1 has kind \"raise\"; A-9 is not listed for tech.l1."
+  },
+  {
+   "n": 2,
+   "description": "Check noTechOnShift: Plant A Line 3 with tech.l3 on shift; a plant without technicians; Plant A Line 3 without tech.l3.",
+   "success_symptom": "false; false (rule not applicable); true."
+  },
+  {
+   "n": 3,
+   "description": "Check the export plantTechMayAct still exists with two parameters (user, andon).",
+   "success_symptom": "It is a function of length 2, so the PATCH route keeps working."
+  },
+  {
+   "n": 4,
+   "description": "Run the slice check NX1A-04.",
+   "success_symptom": "PASS on the fix and on the unfixed temp repo."
+  }
+ ]
+}

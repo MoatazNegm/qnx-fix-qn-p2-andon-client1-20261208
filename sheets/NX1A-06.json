@@ -1,0 +1,23 @@
+{
+ "id": "NX1A-06",
+ "name": "NX1A-06: Reopened no-tech andon on a sub-line stays closed to other lines (edge)",
+ "desc": "Area: Fix QN-P2-ANDON (client 1, fix repo qnx-fix-qn-p2-andon-client1-20261208): `features/andon/server/msAndon.js` `plantTechMayAct`, used by `GET /api/andons/alerts` and the `PATCH /api/andons/:id/status` route Roles: tech.l1, tech.l3 Kind: edge, BUG Rules checked: User ruling MS 5 (2026-10-26): no technician on shift = nobody else may fix it (no plant-wide fallback); a technician acts on an andon only when he is on shift for its line (techsOnShift). Setup: Slice: `node --test tests/nx1-sheets-andon.test.js` (Node 20+). Full app: QN Lean with technicians tech.l1 (Plant A, Line 1), tech.l3 (Plant A, Line 3, shift assignment for the current shift), tech.all (Plant A, all lines, assigned only to another shift), tech.b (Plant B); andon raised on Plant A Line 3 while no Line 3 technician was on shift (no_tech_on_shift = 1).",
+ "check": "tests/nx1-sheets-andon.test.js",
+ "steps": [
+  {
+   "n": 1,
+   "description": "Reopen andon A-7 on \"Line 3 - Filler\" (raise cycle 1, no technician on shift). As tech.l1 call GET /api/andons/alerts.",
+   "success_symptom": "A-7 is \"info\" only, no delivery row; plantTechMayAct false."
+  },
+  {
+   "n": 2,
+   "description": "As tech.l3 (Line 3, on shift) call GET /api/andons/alerts.",
+   "success_symptom": "A-7 is \"raise\"; one delivery row for cycle 1."
+  },
+  {
+   "n": 3,
+   "description": "Run the slice check NX1A-06.",
+   "success_symptom": "PASS on the fix; FAIL on the unfixed temp repo."
+  }
+ ]
+}
