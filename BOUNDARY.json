@@ -1,0 +1,20 @@
+{
+  "bug": "QN-P2-ANDON",
+  "source": "github.com/MoatazNegm/qnlean branch qnlean @ 9cc1a07",
+  "boundary": [
+    "features/andon/server/msAndon.js"
+  ],
+  "stubs": [
+    "features/downtime/server/msDowntime.js",
+    "features/site-time/server/msTime.js",
+    "server/msContext.js",
+    "server/platform/msUtil.js",
+    "server/priority.js",
+    "server/scope.js",
+    "tests/harness.js"
+  ],
+  "tests": [
+    "tests/andon.test.js"
+  ],
+  "external_packages": []
+}
